@@ -9,6 +9,13 @@ from app.core.config import get_settings
 settings = get_settings()
 _is_sqlite = settings.database_url.startswith("sqlite")
 
+
+def _normalize_database_url(url: str) -> str:
+    if url.startswith("postgresql://"):
+        return url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    return url
+
+
 if _is_sqlite:
     # make sure the folder exists for file-based SQLite
     path = settings.database_url.replace("sqlite:///", "", 1)
@@ -16,7 +23,7 @@ if _is_sqlite:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(
-    settings.database_url,
+    _normalize_database_url(settings.database_url),
     future=True,
     pool_pre_ping=True,
     connect_args={"check_same_thread": False} if _is_sqlite else {"client_encoding": "utf8"} if settings.database_url.startswith("postgresql") else {},

@@ -1,3 +1,12 @@
+from app.db.session import _normalize_database_url
+
+
+def test_postgres_url_defaults_to_installed_driver():
+    assert _normalize_database_url("postgresql://user:pass@host/db") == "postgresql+psycopg2://user:pass@host/db"
+    assert _normalize_database_url("postgresql+psycopg2://user:pass@host/db") == "postgresql+psycopg2://user:pass@host/db"
+    assert _normalize_database_url("sqlite:///./data/test.db") == "sqlite:///./data/test.db"
+
+
 def test_health(client):
     r = client.get("/api/v1/health")
     assert r.status_code == 200 and r.json()["status"] == "ok"
