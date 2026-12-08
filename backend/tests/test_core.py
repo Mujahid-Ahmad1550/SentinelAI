@@ -1,3 +1,13 @@
+from datetime import timedelta
+from types import SimpleNamespace
+
+from sqlalchemy import select
+
+from app.core.security import hash_password, verify_password
+from app.core.timeutil import utcnow
+from app.db.models import User
+from app.db.seed import seed_core
+from app.db.session import SessionLocal
 from app.db.session import _normalize_database_url
 
 
@@ -22,6 +32,40 @@ def test_login_shape_matches_frontend(client):
     body = r.json()
     assert body["token"] and body["user"]["role"] == "Super Admin" and body["demo"] is False
     assert {"name", "email", "role"} <= body["user"].keys()
+
+
+def test_seed_core_resets_existing_admin_password_only_when_explicitly_enabled(client, monkeypatch):
+    with SessionLocal() as db:
+        admin = db.scalar(select(User).where(User.email == "admin@sentinelai.demo"))
+        original = (admin.password_hash, admin.failed_attempts, admin.locked_until, admin.token_version)
+        old_version = admin.token_version
+        try:
+            admin.password_hash = hash_password("Old-Admin#123")
+            admin.failed_attempts = 4
+            admin.locked_until = utcnow() + timedelta(minutes=10)
+            db.commit()
+
+            monkeypatch.setattr(
+                "app.db.seed.get_settings",
+                lambda: SimpleNamespace(
+                    admin_email="admin@sentinelai.demo",
+                    admin_password="New-Admin#456",
+                    admin_name="Admin",
+                    reset_admin_password=True,
+                ),
+            )
+            seed_core(db)
+            db.expire_all()
+            admin = db.scalar(select(User).where(User.email == "admin@sentinelai.demo"))
+
+            assert verify_password("New-Admin#456", admin.password_hash)
+            assert admin.failed_attempts == 0
+            assert admin.locked_until is None
+            assert admin.token_version == old_version + 1
+        finally:
+            admin = db.scalar(select(User).where(User.email == "admin@sentinelai.demo"))
+            admin.password_hash, admin.failed_attempts, admin.locked_until, admin.token_version = original
+            db.commit()
 
 
 def test_requires_auth(client):

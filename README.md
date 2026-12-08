@@ -42,4 +42,6 @@ The default public URLs are:
 - Frontend: https://sentinelai-web-mujahid.onrender.com
 - API: https://sentinelai-api-mujahid.onrender.com
 
+`ADMIN_PASSWORD` bootstraps the first Super Admin; changing it later does not change an existing account. For a one-time recovery, set `RESET_ADMIN_PASSWORD=true` on the API service and deploy. After the deploy succeeds, immediately remove that variable or set it to `false` and deploy again. This resets the configured Super Admin password to the current `ADMIN_PASSWORD`, clears login lockout, and invalidates existing tokens.
+
 This Blueprint uses Render's free plans for a demo. Free web services sleep after 15 minutes without traffic, and free PostgreSQL expires after 30 days. Uploaded files are temporary and can be lost when the API restarts. Upgrade the services/database and configure persistent file storage before relying on it for ongoing use.

@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     admin_email: str = "admin@sentinelai.demo"
     admin_password: str = "Sentinel@123"
     admin_name: str = "Admin"
+    reset_admin_password: bool = False
     seed_demo_data: bool = False
 
     storage_dir: str = "./data/storage"

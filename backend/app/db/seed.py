@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.permissions import DEFAULT_MATRIX, PERMISSIONS, ROLES
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 from app.core.timeutil import utcnow
 from app.db import seed_data as sd
 from app.db.models import AppSetting, Camera, CameraStatusLog, Incident, Role, RolePermission, User, Zone
@@ -40,7 +40,17 @@ def seed_core(db: Session) -> None:
         if not db.get(AppSetting, key):
             db.add(AppSetting(key=key, value=val))
     s = get_settings()
-    if not db.scalar(select(User.id).where(User.role == "Super Admin").limit(1)):
+    admin = db.scalar(select(User).where(User.email == s.admin_email.lower()))
+    if s.reset_admin_password:
+        if not admin or admin.role != "Super Admin":
+            raise RuntimeError("Cannot reset ADMIN_PASSWORD: configured Super Admin account was not found")
+        if not verify_password(s.admin_password, admin.password_hash):
+            admin.password_hash = hash_password(s.admin_password)
+            admin.failed_attempts = 0
+            admin.locked_until = None
+            admin.token_version += 1
+            log.warning("Reset password for configured Super Admin %s", s.admin_email)
+    elif not db.scalar(select(User.id).where(User.role == "Super Admin").limit(1)):
         db.add(User(name=s.admin_name, email=s.admin_email.lower(), role="Super Admin", password_hash=hash_password(s.admin_password)))
         log.info("Created first Super Admin %s", s.admin_email)
     db.commit()
