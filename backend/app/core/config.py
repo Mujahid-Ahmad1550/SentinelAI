@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     enable_live_workers: bool = False
     camera_offline_after_seconds: int = 120
     camera_api_key: str = "change-me-camera-key"
+    windy_webcams_api_key: str = ""
 
     # email
     smtp_host: str = ""

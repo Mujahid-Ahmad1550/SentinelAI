@@ -34,9 +34,15 @@ npm run dev
 
 See `backend/README.md` and `frontend/README.md` for details.
 
+## Public webcams (local)
+
+Live Monitoring automatically loads up to 24 public Windy webcams and hides the simulated camera clips. Windy may return preview images, a live player, or a timelapse; it does not guarantee continuous live video for every listing. To enable webcams locally, revoke any exposed key, create a replacement, and add `WINDY_WEBCAMS_API_KEY=<your-new-key>` to `backend/.env`. Keep the key server-side and restart the backend after setting it.
+
 ## Deploy a public demo on Render
 
 The root `render.yaml` Blueprint creates the FastAPI service, React static site, and PostgreSQL database. In Render, choose **New → Blueprint**, connect `Mujahid-Ahmad1550/SentinelAI`, select `main`, and enter a strong `ADMIN_PASSWORD` when prompted. The Blueprint generates the API secret keys and seeds clearly labelled sample incidents.
+
+To enable public Windy webcams on Render, add `WINDY_WEBCAMS_API_KEY` as an environment variable on the **API web service** (not the static frontend), then save and redeploy the API. Deploy the application code containing the webcam integration as well; setting the variable alone does not add the feature to an older deployment.
 
 The default public URLs are:
 - Frontend: https://sentinelai-web-mujahid.onrender.com

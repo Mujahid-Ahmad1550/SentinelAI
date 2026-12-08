@@ -18,6 +18,8 @@ services:
         generateValue: true
       - key: CAMERA_API_KEY
         generateValue: true
+      - key: WINDY_WEBCAMS_API_KEY
+        sync: false
       - key: ADMIN_EMAIL
         value: admin@sentinelai.demo
       - key: ADMIN_PASSWORD

@@ -66,6 +66,7 @@ export const api = {
   updateCamera: (id, patch) => request(`/cameras/${id}`, { method: 'PATCH', body: patch }),
   deleteCamera: (id) => request(`/cameras/${id}`, { method: 'DELETE' }),
   testCamera: (id) => request(`/cameras/${id}/test-connection`, { method: 'POST' }),
+  getPublicWebcams: (country = 'IN', limit = 24) => request(`/webcams/public${qs({ country, limit })}`),
   // zones
   getZones: (env) => request(`/zones/${env}`),
   createZone: (z) => request('/zones', { method: 'POST', body: z }),
