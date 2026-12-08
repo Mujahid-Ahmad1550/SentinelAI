@@ -14,7 +14,7 @@ npm run build               # production build
 `.env` only needs `VITE_API_BASE_URL=http://localhost:8000/api/v1`.
 
 ## Login
-Use the admin from the backend `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`). Default: `admin@sentinelai.demo` / `Sentinel@123`.
+Use the local admin configured in the backend's private `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`). This repository does not publish a production login/password. Changing `ADMIN_PASSWORD` after the admin has been created does not update the existing account.
 
 ## What is wired to the backend
 Login / session restore / logout, forgot + reset password, change password · Dashboard · Live Monitoring (real snapshots when a camera has a stream URL) ·
@@ -24,7 +24,9 @@ Settings (general, profile, users, roles & permissions, cameras with connection 
 Menus and buttons are hidden according to the signed-in user's role; the server enforces the same rules.
 
 ## Honesty rules
-Camera tiles without a stream URL play a looping, simulated CCTV clip (`public/demo-cameras/<scene>.mp4`) with a DEMO badge; cameras with a stream URL show real snapshots (or "No signal" if unreachable). Regenerate the clips with `python backend/scripts/generate_demo_videos.py`. Detections are prompts for a person to review. Sample incidents (if the backend loaded them) are tagged SAMPLE.
+Live Monitoring automatically loads public Windy webcam listings and hides simulated camera clips in its site-camera grid. Listings may provide a still preview, live player, or timelapse; only webcams that provide a live player can show video. Set `WINDY_WEBCAMS_API_KEY` on the backend, never in the frontend.
+
+Other camera tiles without a stream URL can still play a looping, simulated CCTV clip (`public/demo-cameras/<scene>.mp4`) with a DEMO badge; cameras with a stream URL show server-fetched snapshots (or "No signal" if unreachable). Regenerate the clips with `python backend/scripts/generate_demo_videos.py`. Detections are prompts for a person to review. Sample incidents (if the backend loaded them) are tagged SAMPLE.
 
 ## Demo camera videos
 Any camera with **no stream URL** (and not disabled) plays the demo clip for its scene, even if the database says it is offline. It gets an amber **Demo** pill instead of Online/Offline. Add a real stream URL in Settings → Camera Configuration and that camera switches to real snapshots.

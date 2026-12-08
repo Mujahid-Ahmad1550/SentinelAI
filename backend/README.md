@@ -16,6 +16,7 @@ It serves exactly the API the SentinelAI React frontend calls.
 | Reports | generate over a date range, history, download as CSV / XLSX / PDF |
 | Notifications | per-user read state and preferences, e-mail for critical/high if SMTP is set |
 | Settings | general, detection thresholds, access hours, system information |
+| Public webcams | authenticated Windy Webcams API proxy; key remains server-side |
 | Camera workers | `POST /ingest/heartbeat` and `/ingest/alert` with the `X-Camera-Key` header |
 
 20 SQL tables, created automatically on first start. First Super Admin comes from `.env`.
@@ -31,7 +32,7 @@ uvicorn app.main:app --reload --port 8000
 Linux / macOS: `. venv/bin/activate` and `cp .env.example .env`.
 API docs: http://localhost:8000/docs · Health: http://localhost:8000/api/v1/health
 
-Login: `admin@sentinelai.demo` / `Sentinel@123` (change `ADMIN_PASSWORD` in `.env` before first start).
+Configure local login details with `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the private `.env`. The first Super Admin is seeded when the database is initialized; changing the environment value later does not update an existing account. Do not use demo defaults in production.
 
 Tests: `pytest -q`
 
@@ -53,6 +54,9 @@ Tests: `pytest -q`
 Add a camera with a stream URL (RTSP / HTTP / file) in Settings → Camera Configuration. "Test connection" really opens it.
 With `ENABLE_LIVE_WORKERS=true` the server re-checks every camera that has a stream URL each minute and updates Online/Offline.
 External detectors can post alerts to `/api/v1/ingest/alert` using `CAMERA_API_KEY`.
+
+## Public webcams
+`GET /api/v1/webcams/public` returns public webcam listings through the Windy API. It requires an authenticated user and a backend-only `WINDY_WEBCAMS_API_KEY` setting. Configure it in `backend/.env` locally or on the Render API service, then restart/redeploy the backend. The API may return a preview image, live player, or timelapse; it does not guarantee a continuous live stream for every webcam.
 
 ## Production checklist
 `ENVIRONMENT=production` refuses to start with the default `SECRET_KEY`, admin password or camera key. Use PostgreSQL, HTTPS, and set `CORS_ORIGINS` to your real frontend URL.
