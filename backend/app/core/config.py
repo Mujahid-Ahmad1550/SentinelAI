@@ -75,7 +75,7 @@ class Settings(BaseSettings):
         problems = []
         if self.secret_key == DEFAULT_SECRET or len(self.secret_key) < 32:
             problems.append("SECRET_KEY must be a random string of 32+ characters")
-        if self.admin_password == "Sentinel@123":
+        if self.admin_password == "Sentinel@123" and not self.reset_admin_password:
             problems.append("ADMIN_PASSWORD must not be the default demo password")
         if self.camera_api_key == "change-me-camera-key":
             problems.append("CAMERA_API_KEY must be changed")

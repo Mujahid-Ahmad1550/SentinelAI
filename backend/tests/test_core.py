@@ -3,12 +3,32 @@ from types import SimpleNamespace
 
 from sqlalchemy import select
 
+from app.core.config import Settings
 from app.core.security import hash_password, verify_password
 from app.core.timeutil import utcnow
 from app.db.models import User
 from app.db.seed import seed_core
 from app.db.session import SessionLocal
 from app.db.session import _normalize_database_url
+
+
+def test_production_allows_demo_password_only_for_explicit_one_time_reset():
+    settings = Settings(
+        environment="production",
+        secret_key="a" * 32,
+        camera_api_key="camera-key",
+        admin_password="Sentinel@123",
+        reset_admin_password=True,
+    )
+    settings.validate_for_production()
+
+    settings.reset_admin_password = False
+    try:
+        settings.validate_for_production()
+    except RuntimeError as exc:
+        assert "ADMIN_PASSWORD must not be the default demo password" in str(exc)
+    else:
+        raise AssertionError("Production must reject the demo admin password outside recovery")
 
 
 def test_postgres_url_defaults_to_installed_driver():
