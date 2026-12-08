@@ -33,3 +33,13 @@ npm run dev
 **Tests:** `cd backend && pytest -q`
 
 See `backend/README.md` and `frontend/README.md` for details.
+
+## Deploy a public demo on Render
+
+The root `render.yaml` Blueprint creates the FastAPI service, React static site, and PostgreSQL database. In Render, choose **New → Blueprint**, connect `Mujahid-Ahmad1550/SentinelAI`, select `main`, and enter a strong `ADMIN_PASSWORD` when prompted. The Blueprint generates the API secret keys and seeds clearly labelled sample incidents.
+
+The default public URLs are:
+- Frontend: https://sentinelai-web-mujahid.onrender.com
+- API: https://sentinelai-api-mujahid.onrender.com
+
+This Blueprint uses Render's free plans for a demo. Free web services sleep after 15 minutes without traffic, and free PostgreSQL expires after 30 days. Uploaded files are temporary and can be lost when the API restarts. Upgrade the services/database and configure persistent file storage before relying on it for ongoing use.
